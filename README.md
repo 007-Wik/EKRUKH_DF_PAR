@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:1565C0,100:2E7D32&height=200&section=header&text=EKRUKH%20DAM&fontSize=55&fontColor=ffffff&animation=fadeIn&fontAlignY=35&desc=Hydrological%20%26%20Hydraulic%20Engineering%20Studies&descSize=20&descAlignY=58" width="100%"/>
+<img src="assets/banner.svg" width="100%"/>
 
-<img src="https://readme-typing-svg.demolab.com/?lines=Design+Flood+%26+PMF+Estimation+(CWC+FER+3(h));Dam+Break+Analysis+%E2%80%94+Overtopping+%26+Piping;HMS+Watershed+Parameters+via+GEE+%2B+SoilGrids;Elevation-Area-Capacity+%26+Reservoir+Hydraulics;Government-Grade+%7C+Dam+Safety+Act+2021+Compliant&font=Fira+Code&size=18&pause=2200&color=2E7D32&center=true&vCenter=true&width=800&height=40" />
+<img src="https://readme-typing-svg.demolab.com/?lines=Design+Flood+%26+PMF+Estimation+(CWC+FER+3(h));Dam+Break+Analysis+%E2%80%94+Overtopping+%26+Piping;HMS+Watershed+Parameters+via+GEE+%2B+SoilGrids;Elevation-Area-Capacity+%26+Reservoir+Hydraulics;Population-at-Risk+%26+Evacuation+Planning;Government-Grade+%7C+Dam+Safety+Act+2021+Compliant&font=Fira+Code&size=18&pause=2200&color=2E7D32&center=true&vCenter=true&width=800&height=40" />
 
 <br>
 
@@ -22,7 +22,8 @@
 [Outputs Index](#-outputs-index) ·
 [How to Reproduce](#-how-to-reproduce) ·
 [Regulatory Compliance](#-regulatory-compliance) ·
-[Author](#-author--maintenance)
+[Author](#-author--maintenance) ·
+[Usage Notice](LICENSE.md)
 
 </div>
 
@@ -41,7 +42,7 @@
 | **Key Reservoir Levels** | FRL 463.90 m &nbsp;·&nbsp; MWL 466.34 m &nbsp;·&nbsp; Dam Top 467.25 m |
 | **Regulatory Basis** | CWC FER Sub-zone 3(h) (Rev. 2000) · IS 11223:1985 · IS 5542:1994 · IS 12056 · Dam Safety Act 2021 · CDSO DHARMA |
 
-This repository is the single source of truth for four interlinked engineering studies carried out on the Ekrukh Dam, each built as a self-contained, re-runnable Python/Colab workflow rather than a one-off spreadsheet calculation. It exists so that **the entire technical basis of the project — inputs, method, code, and results — can be picked up again years later in minutes**, and so it can be handed to a government reviewer as a clean, traceable record rather than a folder of loose files.
+This repository is the single source of truth for five interlinked engineering studies carried out on the Ekrukh Dam, each built as a self-contained, re-runnable Python/Colab workflow rather than a one-off spreadsheet calculation. It exists so that **the entire technical basis of the project — inputs, method, code, and results — can be picked up again years later in minutes**, and so it can be handed to a government reviewer as a clean, traceable record rather than a folder of loose files.
 
 ---
 
@@ -54,7 +55,8 @@ EKRUKH_DF_PAR/
 │   ├── 01_HMS_Parameters_CN_Hydraulics/    GEE-based CN, Lag, Muskingum K-X extraction
 │   ├── 02_Design_Flood_PMF/                Design Flood Study v7 (PMF/SPF/T-year floods)
 │   ├── 03_Dam_Break_Analysis/              Overtopping & Piping breach hydrographs
-│   └── 04_Elevation_Area_Capacity/         EAC curve (HEC-RAS derived)
+│   ├── 04_Elevation_Area_Capacity/         EAC curve (HEC-RAS derived)
+│   └── 05_PAR_Population_At_Risk/          Village/infra inundation, PAR & evacuation analysis
 │
 ├── docs/                                ← Methodology write-ups, one per study
 │   ├── 00_project_overview.md
@@ -62,7 +64,8 @@ EKRUKH_DF_PAR/
 │   ├── 02_methodology_dam_break.md
 │   ├── 03_methodology_hms_parameters.md
 │   ├── 04_methodology_eac_curve.md
-│   └── 05_regulatory_compliance.md
+│   ├── 05_methodology_par_analysis.md
+│   └── 06_regulatory_compliance.md
 │
 ├── outputs/                             ← Generated results (plots, CSV, GIS, XLSX)
 │   ├── 01_Design_Flood_Outputs/
@@ -83,14 +86,15 @@ Every folder above contains its own short `README.md` explaining exactly what be
 
 ## 🔬 Methodology
 
-The four studies form one pipeline: **watershed characterisation → design flood → dam break → reservoir hydraulics**, all referencing the same basin geometry and feeding the final Dam Break Analysis / PAR report.
+The five studies form one pipeline: **watershed characterisation → design flood → dam break → reservoir hydraulics → population at risk**, all referencing the same basin geometry and feeding the final government report.
 
 ```mermaid
 flowchart LR
     A["01 · HMS Parameters\nCN · Lag · Muskingum K,X\n(GEE + WorldCover + SoilGrids)"] --> B["02 · Design Flood Study\nIMD Rainfall → Gumbel/PMP →\nCWC FER 3(h) SUH → PMF"]
     B --> C["03 · Dam Break Analysis\nOvertopping & Piping breach\n→ Downstream Hydrograph"]
     D["04 · Elevation-Area-Capacity\n(HEC-RAS Storage Curve)"] --> C
-    C --> E["Final Report\nPAR · Breach Parameters · EAP\n(Dam Safety Act 2021 / CDSO)"]
+    C --> G["05 · PAR Analysis\nInundation × Villages/Infra/OSM\n→ Population at Risk"]
+    G --> E["Final Report\nPAR · Breach Parameters · EAP\n(Dam Safety Act 2021 / CDSO)"]
     B --> E
 ```
 
@@ -106,6 +110,9 @@ Post-processes HEC-RAS breach simulation output for both **Overtopping (OVTP)** 
 ### 04 · Elevation–Area–Capacity Curve ([notebook](notebooks/04_Elevation_Area_Capacity/Dam_EAC_curve_Ekrukh.ipynb) · [methodology](docs/04_methodology_eac_curve.md))
 Converts the HEC-RAS storage–elevation table into the dam's official EAC curve, styled to match the historical engineering drawing format, with FRL / MWL / Dam Top annotated for direct use in spillway and breach calculations.
 
+### 05 · PAR (Population at Risk) Analysis ([notebook](notebooks/05_PAR_Population_At_Risk/EKRH-PAR.ipynb) · [methodology](docs/05_methodology_par_analysis.md))
+Overlays the OVTP/PIP inundation rasters from study 03 onto settlement polygons, road/rail/bridge networks, and points of interest (via OSM Overpass) to compute village-wise **flood status, inundation %, depth/velocity hazard class, arrival time and Population at Risk** for both failure scenarios. Produces the affected-only infrastructure annexures (3A–3E), a comprehensive Excel PAR report, a comparative risk matrix between scenarios, and the executive disaster-management summary used directly in the government EAP/PAR submission.
+
 ---
 
 ## 📦 Outputs Index
@@ -116,8 +123,8 @@ Converts the HEC-RAS storage–elevation table into the dam's official EAC curve
 | [`outputs/02_Dam_Break_Graphs_HTML`](outputs/02_Dam_Break_Graphs_HTML) | `03_Dam_Break_Analysis` | Interactive Plotly HTML — OVTP & PIP hydrographs |
 | [`outputs/03_Dam_Break_Graphs_PNG`](outputs/03_Dam_Break_Graphs_PNG) | `03_Dam_Break_Analysis` | Static PNG exports of the same plots (report-ready) |
 | [`outputs/04_GIS_Files`](outputs/04_GIS_Files) | `01_HMS_Parameters_CN_Hydraulics` | Sub-basin/reach CSVs, pixel-wise CN/Manning's-n/LULC/soil GeoTIFFs & PNGs |
-| [`outputs/05_Corrected_Reports_LatLon`](outputs/05_Corrected_Reports_LatLon) | Manual QA pass | Coordinate-corrected location/report tables |
-| [`outputs/06_Evacuation_Shelters`](outputs/06_Evacuation_Shelters) | PAR/EAP exercise | Evacuation shelter locations for the downstream PAR study |
+| [`outputs/05_Corrected_Reports_LatLon`](outputs/05_Corrected_Reports_LatLon) | `05_PAR_Population_At_Risk` | Annexures 3A–3E (villages, PAR, roads, bridges, railway, infrastructure) with corrected lat/lon |
+| [`outputs/06_Evacuation_Shelters`](outputs/06_Evacuation_Shelters) | `05_PAR_Population_At_Risk` | Evacuation shelter locations identified from the PAR/OSM analysis |
 | [`reports/`](reports) | Final compilation | Government-record Dam Break Analysis & Design Flood reports (DOCX/PDF) |
 
 > 📝 Folders currently contain a placeholder `README.md` describing the expected files. Drop your exported zip contents straight in — filenames already match what each notebook produces, so nothing needs renaming.
@@ -127,7 +134,7 @@ Converts the HEC-RAS storage–elevation table into the dam's official EAC curve
 ## ▶️ How to Reproduce
 
 1. Open the relevant notebook in `notebooks/` with Google Colab (each one is self-contained and pip-installs its own dependencies in the first cell).
-2. Upload the inputs it expects (shapefiles for `01`, nothing external for `02` beyond IMD access, the two HEC-RAS breach `.xlsx` exports for `03`, the HEC-RAS storage `.xlsx` for `04`).
+2. Upload the inputs it expects (shapefiles for `01`, nothing external for `02` beyond IMD access, the two HEC-RAS breach `.xlsx` exports for `03`, the HEC-RAS storage `.xlsx` for `04`, and the breach rasters + settlement/road/river shapefiles for `05`).
 3. Run top to bottom — each notebook ends in a CSV/XLSX/HTML/PNG export cell and, where relevant, zips its own outputs.
 4. Move the exported files into the matching `outputs/` subfolder in this repo.
 
@@ -146,7 +153,7 @@ This work is prepared to satisfy, where applicable:
 - **Dam Safety Act, 2021** and **CDSO DHARMA** framework — dam break analysis, PAR, Emergency Action Plan inputs
 - **WMO No. 332** — Hershfield statistical PMP estimation
 
-> ⚠️ **Note on data sensitivity:** This repository includes breach-parameter, PAR and evacuation-shelter material tied to critical dam-safety infrastructure. Per Dam Safety Act 2021 / CDSO norms around EAP disclosure, consider keeping this repository **private** (or restricted to named government reviewers) rather than public, even though it is structured to be share-ready.
+> ⚠️ **Note on data sensitivity:** This repository includes breach-parameter, village-level PAR (population counts, coordinates) and evacuation-shelter material tied to critical dam-safety infrastructure. Per Dam Safety Act 2021 / CDSO norms around EAP disclosure, this repository should be kept **private**, with access granted only to named government reviewers (GitHub → Settings → Collaborators), rather than made public — even though it is structured to be share-ready the moment that access is granted.
 
 ---
 
@@ -159,5 +166,5 @@ Technical studies undertaken on behalf of the Irrigation & Water Resources Depar
 <sub>Last structured: 2026 · This README is the entry point — start here every time you reopen this project.</sub>
 
 <div align="center">
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:2E7D32,100:1565C0&height=100&section=footer" width="100%"/>
+<img src="assets/banner-footer.svg" width="100%"/>
 </div>

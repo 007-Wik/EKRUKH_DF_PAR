@@ -1,0 +1,4 @@
+Duration,Tau,p_value,Slope_mm_yr,Significant
+1-Day,-0.2123,0.0005,-0.1357,YES
+2-Day,-0.151,0.0133,-0.1363,YES
+3-Day,-0.1275,0.0366,-0.1325,YES
